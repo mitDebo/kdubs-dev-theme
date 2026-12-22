@@ -58,3 +58,43 @@ function kdubsdev_document_title_separator() {
 	return '|';
 }
 add_filter( 'document_title_separator', 'kdubsdev_document_title_separator' );
+
+function kdubsdev_social_meta_tags() {
+	if ( is_singular() ) {
+		$title       = wp_strip_all_tags( get_the_title() );
+		$description = get_the_excerpt() ? wp_strip_all_tags( get_the_excerpt() ) : wp_strip_all_tags( get_bloginfo( 'description' ) );
+		$url         = get_permalink();
+		$type        = 'article';
+		$image       = has_post_thumbnail() ? get_the_post_thumbnail_url( get_the_ID(), 'large' ) : '';
+	} else {
+		$title       = get_bloginfo( 'name' );
+		$description = wp_strip_all_tags( get_bloginfo( 'description' ) );
+		$url         = home_url( '/' );
+		$type        = 'website';
+		$image       = '';
+	}
+
+	echo '<meta property="og:type" content="' . esc_attr( $type ) . '">' . "\n";
+	echo '<meta property="og:title" content="' . esc_attr( $title ) . '">' . "\n";
+	echo '<meta property="og:url" content="' . esc_url( $url ) . '">' . "\n";
+	echo '<meta property="og:site_name" content="' . esc_attr( get_bloginfo( 'name' ) ) . '">' . "\n";
+
+	if ( $description ) {
+		echo '<meta property="og:description" content="' . esc_attr( $description ) . '">' . "\n";
+	}
+
+	if ( $image ) {
+		echo '<meta property="og:image" content="' . esc_url( $image ) . '">' . "\n";
+		echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
+		echo '<meta name="twitter:image" content="' . esc_url( $image ) . '">' . "\n";
+	} else {
+		echo '<meta name="twitter:card" content="summary">' . "\n";
+	}
+
+	echo '<meta name="twitter:title" content="' . esc_attr( $title ) . '">' . "\n";
+
+	if ( $description ) {
+		echo '<meta name="twitter:description" content="' . esc_attr( $description ) . '">' . "\n";
+	}
+}
+add_action( 'wp_head', 'kdubsdev_social_meta_tags', 1 );
